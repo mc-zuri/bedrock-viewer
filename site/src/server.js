@@ -3,17 +3,18 @@
 // does. The versions it can show are those the site was built with (versions.json).
 /* global Worker, fetch, location, URLSearchParams */
 const { EventEmitter } = require('events')
-const SCENES = require('../../example/sceneList')
+const { SCENES, shows } = require('../../example/sceneList')
 
 let versions = null
 const listVersions = () => (versions ??= fetch('versions.json').then(r => r.json()))
 
-// the version, scene and filter the address names; the newest version with assets and the showcase, else
+// the version, scene and filter the address names; the newest version with assets and the first scene it can show, else
 async function state () {
   const list = await listVersions()
   const q = new URLSearchParams(location.search)
   const version = list.some(v => v.version === q.get('version') && v.assets) ? q.get('version') : list.find(v => v.assets)?.version
-  const scene = SCENES.some(s => s.name === q.get('scene')) ? q.get('scene') : SCENES[0].name
+  const can = SCENES.filter(s => shows(version, s))
+  const scene = can.some(s => s.name === q.get('scene')) ? q.get('scene') : can[0].name
   return { version, scene, filter: q.get('filter') ?? '', scenes: SCENES, versions: list }
 }
 

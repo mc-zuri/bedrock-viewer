@@ -38,12 +38,19 @@ pages.plugins.push(new webpack.NormalModuleReplacementPlugin(/^\.\/server$/, res
   if (resource.context === exampleClient) resource.request = path.join(__dirname, 'src', 'server.js')
 }))
 
-// the example's server, in a worker: the scenes it builds read blocks, states, biomes, items and entities
+// the example's server, in a worker: the scenes it builds read blocks, states, biomes, items and entities, and the
+// fighters of a story their physics and paths (prismarine-physics' Bedrock engine, its TypeScript stripped by webpack,
+// and mineflayer-pathfinder, as gameplay/webpack.js has them) with what those read of blocks
+const fighters = base('webworker')
+fighters.resolve.alias = { 'prismarine-physics$': path.join(path.dirname(require.resolve('prismarine-physics/package.json')), 'index.js') }
+fighters.module.rules.push({ test: /crt-math\.wasm$/, type: 'asset/resource', generator: { filename: '[name][ext]' } })
+fighters.plugins.push(new webpack.IgnorePlugin({ resourceRegExp: /[/\\]ts-hooks$/, contextRegExp: /prismarine-physics/ }))
+fighters.experiments = { typescript: true }
 const sceneServer = lazyMinecraftData({
-  ...base('webworker'),
+  ...fighters,
   name: 'scene-server',
   entry: { 'scene-server': path.join(__dirname, 'src', 'sceneServer.js') }
-}, { keys: [...WORKER_KEYS, 'items', 'entities'], versions: bedrockOnly })
+}, { keys: [...WORKER_KEYS, 'items', 'entities', 'materials', 'enchantments', 'effects'], versions: bedrockOnly })
 
 const gameplay = path.join(__dirname, 'gameplay', 'webpack.js')
 module.exports = [pages, sceneServer, ...(fs.existsSync(gameplay) ? require(gameplay) : [])]

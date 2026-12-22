@@ -30,12 +30,24 @@ importers:
       minecraft-data:
         specifier: workspace:*
         version: link:../packages/minecraft-data
+      mineflayer-pathfinder:
+        specifier: workspace:*
+        version: link:../packages/mineflayer-pathfinder
       pngjs:
         specifier: ^7.0.0
         version: 7.0.0
+      prismarine-block:
+        specifier: workspace:*
+        version: link:../packages/prismarine-block
       prismarine-chunk:
         specifier: workspace:*
         version: link:../packages/prismarine-chunk
+      prismarine-physics:
+        specifier: workspace:*
+        version: link:../packages/prismarine-physics
+      prismarine-registry:
+        specifier: workspace:*
+        version: link:../packages/prismarine-registry
       prismarine-viewer:
         specifier: workspace:*
         version: link:../packages/prismarine-viewer

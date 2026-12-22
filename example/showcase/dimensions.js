@@ -768,4 +768,4 @@ function biomeAt (world, x, z) {
   return null
 }
 
-module.exports = { NETHER, END, biomeAt, buildNether, buildEnd }
+module.exports = { tools, NETHER, END, biomeAt, buildNether, buildEnd }

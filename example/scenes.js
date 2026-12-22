@@ -2,8 +2,9 @@
 // version's own block states (minecraft-data).
 const { Vec3 } = require('vec3')
 const { showcase } = require('./showcase')
+const { dawnhold } = require('./dawnhold')
 const neighbourStates = require('./neighbours')
-const SCENES = require('./sceneList')
+const { SCENES, shows } = require('./sceneList')
 
 class SceneWorld {
   constructor (version) {
@@ -557,17 +558,17 @@ function entityScene (world) {
 }
 
 // each scene's builder, by its name in sceneList.js
-const BUILDERS = { showcase, landscape, gallery, states, connected, blockEntities, containers, redstone, entities: entityScene, bedrockOnly }
+const BUILDERS = { dawnhold, showcase, landscape, gallery, states, connected, blockEntities, containers, redstone, entities: entityScene, bedrockOnly }
 
 // (a scene's story: an async function of a Director, ./story.js, and surface(x, z), where its actors start.) drawn:
 // the blocks the version's assets draw (their blocksStates), which the gallery shows
 function buildScene (version, scene, filter, { drawn = {} } = {}) {
   const world = new SceneWorld(version)
   world.drawn = drawn
-  const { center, radius, camera, entities = [], particles = [], toggles = null, story = null, surface } = BUILDERS[scene](world, filter)
+  const { center, radius, camera, atmosphere = null, entities = [], particles = [], toggles = null, story = null, surface } = BUILDERS[scene](world, filter)
   // (every state of a block is shown as it is)
   if (scene !== 'states') world.joinNeighbours()
-  return { world, center, radius, camera, entities, particles, toggles, story, surface }
+  return { world, center, radius, camera, atmosphere, entities, particles, toggles, story, surface }
 }
 
-module.exports = { buildScene, SCENES, SceneWorld }
+module.exports = { buildScene, SCENES, shows, SceneWorld }

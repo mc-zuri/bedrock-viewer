@@ -59,6 +59,7 @@ class Director {
     this.chapterIndex = -1
     this.fast = false // skipping: fast-forwarding, unseen, to the next chapter
     this.shown = new Set() // the actors the page has
+    this.systems = [] // what else runs each tick, before the actors (a battle: battle/index.js)
   }
 
   emit (event, data) {
@@ -81,6 +82,7 @@ class Director {
   // to the next chapter at once: the story played on unseen, tick by tick as fast as it goes, and the page sent the
   // world as it is there (from the last chapter, the story's start again)
   async skip () {
+    if (this.partCount) return this.jump?.()
     if (this.fast || this.stopped || this.ended) return
     this.fast = true
     this.skipTo = this.chapterIndex + 1
@@ -134,6 +136,7 @@ class Director {
     const due = this.timers.filter(t => t.at <= this.ticks)
     this.timers = this.timers.filter(t => t.at > this.ticks)
     for (const t of due) t.resolve()
+    for (const run of this.systems) run()
     for (const actor of [...this.actors.values()]) actor.step()
     this.camera.step()
   }
@@ -141,6 +144,40 @@ class Director {
   stop () {
     this.stopped = true
     this.timers = []
+  }
+
+  // a story in parts that each begin afresh ({ title, play() }): begin(i, cut) sets the world as part i finds it (cut:
+  // it was skipped to, and the blocks are the scene's own again). Next goes to the next part at once: this one's
+  // actors are taken away and nothing it waits for comes, so it is never heard of again. It goes round for ever.
+  async parts (list, begin) {
+    this.partCount = list.length
+    this.partTitles = list.map(part => part.title)
+    for (let i = 0, cut = true; !this.stopped;) {
+      this.wipe(cut)
+      this.random = random(this.seed + i)
+      this.chapterIndex = i
+      this.chapterTitle = list[i].title
+      const jumped = new Promise(resolve => {
+        this.jump = () => { this.jump = null; this.wipe(false); resolve(true) }
+      })
+      const played = begin(i, cut).then(() => list[i].play()).then(() => false)
+      const skipped = await Promise.race([played, jumped])
+      this.onPart?.(i, skipped)
+      i = (i + 1) % list.length
+      cut = skipped || i === 0
+    }
+  }
+
+  // every actor taken away, without a word to who waits on it; with blocks, those changed as they were
+  wipe (blocks) {
+    this.timers = []
+    for (const id of this.actors.keys()) this.emit('entity', { id, delete: true })
+    for (const actor of this.actors.values()) actor.alive = false
+    this.actors.clear()
+    this.camera.mode = null
+    if (!blocks) return
+    for (const { pos, original, layer } of [...this.changed.values()]) this.set(pos, original, layer)
+    this.changed.clear()
   }
 
   // play a story, and again from the start when it ends (the world as it was, a pause between)
@@ -292,6 +329,61 @@ class Director {
   // the sky's colour (a dimension's: the Nether's red, the End's dark); null, the page's own
   sky (color) {
     this.emit('sky', { color })
+  }
+
+  // ---- what a scene with an atmosphere shows (client/atmosphere.js) ----
+
+  // the hour changing, over some seconds, to another (day, golden, sunset, dusk, night, black, first, sunrise, morning)
+  hour (hour, seconds = 0) {
+    this.emit('hour', { hour, seconds })
+  }
+
+  // a light that flares up at a position and fades
+  flash (pos, { color, power, seconds, reach } = {}) {
+    this.emit('flash', { pos: roundPos(pos), color, power, seconds, reach })
+  }
+
+  lightning () {
+    this.emit('lightning', {})
+  }
+
+  shake (power, seconds) {
+    this.emit('shake', { power, seconds })
+  }
+
+  // stones of a block's kind thrown up at a position (to: toward a point, else all ways)
+  debris (pos, { block = 'cobblestone', count = 12, speed = 8, spread = 1.5, up = 1 } = {}) {
+    this.emit('debris', { pos: roundPos(pos), block, count, speed, spread, up })
+  }
+
+  // a tower's top going over as one: its blocks ([x, y, z, name]), about a line through pivot, toward (x, z)
+  topple (blocks, { pivot, toward, seconds = 3 }) {
+    this.emit('topple', { blocks, pivot, toward, seconds })
+  }
+
+  // a light put somewhere or on an entity, by a key of its own (off: taken away); kind 'glow': seen, and lights nothing
+  lamp (lamp) {
+    this.emit('lamp', lamp)
+  }
+
+  // the picture faded to black (to 1) or back (0)
+  fade (to, seconds = 0.8) {
+    this.emit('fade', { to, seconds })
+  }
+
+  // a title over the picture for some seconds
+  title (title, over = '', seconds = 4) {
+    this.emit('title', { title, over, seconds })
+  }
+
+  // the page's lights, stones and beam of the part before, away; its hour at once
+  air (hour) {
+    this.emit('air', { hour })
+  }
+
+  // the beam of the beacon at a block, lit or out
+  beam (block, on, seconds = 1) {
+    this.emit('beam', { pos: { x: block.x + 0.5, y: block.y + 0.5, z: block.z + 0.5 }, on, seconds })
   }
 }
 
@@ -685,6 +777,11 @@ class Camera {
     this.mode = { kind: 'shot', pos, target, smooth, cut }
   }
 
+  // wherever a function of the seconds since says: at(t) -> { pos, target }
+  rail (at, { smooth = 4, cut = false } = {}) {
+    this.mode = { kind: 'rail', at, smooth, cut, start: this.director.ticks }
+  }
+
   // round a centre (speed: radians a second), from an angle
   orbit (center, { radius = 30, height = 20, speed = 0.12, angle = 0, smooth = 2, cut = false } = {}) {
     this.mode = { kind: 'orbit', center, radius, height, speed, angle, smooth, cut, start: this.director.ticks }
@@ -719,6 +816,8 @@ class Camera {
       const a = m.angle + (this.director.ticks - m.start) / TICKS * m.speed
       pos = { x: m.center.x + Math.cos(a) * m.radius, y: m.center.y + m.height, z: m.center.z + Math.sin(a) * m.radius }
       target = m.center
+    } else if (m.kind === 'rail') {
+      ({ pos, target } = m.at((this.director.ticks - m.start) / TICKS))
     } else if (m.kind === 'move') {
       const t = Math.min(1, (this.director.ticks - m.start) / TICKS / m.seconds)
       const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2

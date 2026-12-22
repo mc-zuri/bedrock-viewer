@@ -13,6 +13,7 @@ from the version's own block states, as prismarine-chunk Bedrock columns:
 
 | Scene | What it shows |
 |---|---|
+| The Long Night of Dawnhold | a siege from sunset to sunrise in nine chapters (Bedrock 1.16.201 on): the island, its cast and its story in `dawnhold/`, the fighters (prismarine-physics and mineflayer-pathfinder, server side) in `battle/`, the sky, sea, shadows, lamps and rubble in `client/atmosphere.js` and `client/rubble.js` |
 | Landscape | hills of grass, dirt and stone, a lake and its sand with seagrass and kelp standing in its water (Bedrock's second block layer, 1.16 on), waterlogged stairs on its shore, a spring of flowing water, oak and birch trees, grass and flowers, in the plains biome's colours |
 | Every block | every block of the version, in its default state |
 | Every state of (regex) | every state (the first 128) of each block whose name matches, a row a block: stairs by `weirdo_direction` and `upside_down_bit`, walls by `wall_connection_type_*`, doors by their direction, openness, hinge and half (each half alone: the Chests and doors scene has whole doors), rails by `rail_direction`... |
@@ -59,4 +60,6 @@ particle effects to list: their clients draw particles in code.
 
 `client/index.js` is the page: prismarine-viewer's `Viewer` with an orbit camera, bundled by `build.js` (esbuild, the
 viewer's web utilities in place of its Node ones). `tools/mesh.js <version> <scene> [filter]` meshes a scene with the
-viewer's own worker code in Node and reports any section that throws.
+viewer's own worker code in Node and reports any section that throws. `tools/story.js <version> <scene> [part ...]` plays a
+story of chapters with no page, faster than it is shown, and reports what goes wrong in it: an error, a chapter that does
+not end, fighters who get nowhere, a camera with a block in its way, slow ticks.

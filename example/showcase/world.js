@@ -802,4 +802,4 @@ function build (world) {
   return { P, places, stand, topAt, keyAt, size: SIZE, sea: SEA, ground: GROUND, nether, end }
 }
 
-module.exports = { build, SIZE, SEA, GROUND, VILLAGE, REGIONS, LAKE, TEMPLE, OUTPOST, IGLOO, SUMMIT }
+module.exports = { build, palette, hash, noise, fbm, smoothstep, STAIR, SIZE, SEA, GROUND, VILLAGE, REGIONS, LAKE, TEMPLE, OUTPOST, IGLOO, SUMMIT }

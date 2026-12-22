@@ -80,6 +80,12 @@ A push to this repository's `bedrock-viewer` branch builds it and deploys it to 
 
 [example/](example) serves a page with every Bedrock version minecraft-data knows and a few scenes drawn with it:
 
+- **The Long Night of Dawnhold** (Bedrock 1.16.201 and later): a castle on an island in the sea and the night it is
+  besieged, in nine chapters from sunset to sunrise: its beacon put out, an army of the dead over the bridge, the wall
+  blown open and the iron golem who stands in the gap, a Wither raised in the graveyard, the Warden woken under the keep
+  to fight it, and riders at first light. Up to 125 fight at once, each moved by prismarine-physics and finding its way
+  with mineflayer-pathfinder ([example/battle/](example/battle)); the sky, sun, sea, shadows and lamps are the page's
+  ([example/client/atmosphere.js](example/client/atmosphere.js)). *Next* skips to the next chapter;
 - **Showcase: The Heart of Oakvale**: a world of nine biomes round a village (snow, a dark forest, mountains with a
   waterfall and a ruined portal, a cherry grove, a jungle, a desert temple, badlands, a swamp with a witch's hut, a
   lake) and the Nether and the End, each with its own life, and a story told in it as a server would show it: pillagers

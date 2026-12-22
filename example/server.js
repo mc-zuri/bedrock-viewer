@@ -9,7 +9,7 @@ const express = require('express')
 const { setupRoutes } = require('prismarine-viewer/lib/common')
 const { getVersion } = require('prismarine-viewer/viewer/lib/version')
 const mcData = require('minecraft-data')
-const { buildScene, SCENES } = require('./scenes')
+const { buildScene, SCENES, shows } = require('./scenes')
 const { play } = require('./session')
 const { PNG } = require('pngjs')
 const { encodeSkin } = require('prismarine-viewer/viewer/lib/bedrock/entity/skinData')
@@ -31,6 +31,7 @@ let current = null
 function select (version, scene, filter) {
   if (!versions.some(v => v.version === version && v.assets)) throw new Error(`${version} has no assets built`)
   if (!SCENES.some(s => s.name === scene)) throw new Error(`no such scene ${scene}`)
+  if (!shows(version, SCENES.find(s => s.name === scene))) throw new Error(`${scene} is not for ${version}`)
   const started = Date.now()
   const built = buildScene(version, scene, filter, { drawn: require('minecraft-assets')(getVersion(version))?.blocksStates })
   current = { version, scene, filter, ...built }

@@ -16,7 +16,7 @@ let sections = 0
 let vertices = 0
 const errors = new Map()
 for (const column of world.columns.values()) {
-  for (let y = w.minY; y < 64; y += 16) {
+  for (let y = w.minY; y < 112; y += 16) {
     try {
       const g = getSectionGeometry(column.x * 16, y, column.z * 16, w, blocksStates)
       sections++

@@ -11,9 +11,9 @@ const { Vec3 } = require('vec3')
 const { Director } = require('./story')
 
 function play (scene, { emit, models = {}, skin }) {
-  const { version, world, center, radius, camera, entities, particles, toggles, story, surface } = scene
+  const { version, world, center, radius, camera, atmosphere, entities, particles, toggles, story, surface } = scene
   emit('version', version)
-  emit('scene', { center, radius, camera, story: !!story })
+  emit('scene', { center, radius, camera, atmosphere, story: !!story })
   for (const column of world.columns.values()) {
     emit('loadChunk', { x: column.x * 16, z: column.z * 16, chunk: column.toJson() })
   }
