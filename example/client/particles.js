@@ -4,7 +4,7 @@
 // (a lifetime once) are played again every few seconds, and those whose particles the game emits itself (a manual
 // rate) are given some every moment. They are drawn by the viewer's ParticleSystem (viewer/lib/bedrock/particles).
 //
-// particles.html?version=bedrock_1.26.51&filter=flame&play=shown (play: shown, or identifiers comma separated)
+// particles.html?version=bedrock_1.26.70&filter=flame&play=shown (play: shown, or identifiers comma separated)
 const { bedrockVersions, versionSelect, createViewer, viewFrom45, label } = require('./common')
 const { loadEntityAssets, entityAssetFile } = require('prismarine-viewer/viewer/lib/bedrock/entity/assets')
 const { ParticleSystem } = require('prismarine-viewer/viewer/lib/bedrock/particles/system')

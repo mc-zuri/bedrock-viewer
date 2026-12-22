@@ -64,10 +64,11 @@ const START = { armor: { chest: 'elytra' }, hotbar: { 7: { name: 'firework_rocke
 // the runs with no arguments: the newest version with hashed ids off and on, an older one, and the recorded world's
 // overworld and nether
 const RUNS = [
-  { version: '1.26.51', hashes: false, cache: true },
-  { version: '1.26.51', hashes: true, cache: true },
+  { version: '1.26.70', hashes: false, cache: true },
+  { version: '1.26.70', hashes: true, cache: true },
+  { version: '1.26.60', hashes: true, cache: true },
   { version: '1.21.0', hashes: false, cache: false },
-  { version: '1.26.51', hashes: true, cache: true, world: 'explore', dimension: 'nether' }
+  { version: '1.26.70', hashes: true, cache: true, world: 'explore', dimension: 'nether' }
 ]
 
 const args = process.argv.slice(2)
@@ -79,7 +80,7 @@ const onOff = text => text === undefined ? undefined : text.split(',').map(v => 
 const verbose = args.includes('--verbose') && !!args.splice(args.indexOf('--verbose'), 1)
 const given = { hashes: onOff(take('--hashes')), cache: onOff(take('--cache')), world: take('--world'), dimension: take('--dimension') }
 const runs = args.length || Object.values(given).some(v => v !== undefined)
-  ? (args.length ? args : ['1.26.51']).flatMap(version =>
+  ? (args.length ? args : ['1.26.70']).flatMap(version =>
       (given.hashes ?? [false, true]).filter(h => !h || supportsHashes(version)).flatMap(hashes =>
         (given.cache ?? [true]).map(cache => ({ version, hashes, cache, world: given.world, dimension: given.dimension }))))
   : RUNS

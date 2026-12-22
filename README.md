@@ -1,7 +1,7 @@
 # bedrock-viewer
 
 Bedrock Edition support for [prismarine-viewer](https://github.com/PrismarineJS/prismarine-viewer), for every Bedrock
-version [minecraft-data](https://github.com/PrismarineJS/minecraft-data) has (0.14 to 1.26.51), done as assets rather
+version [minecraft-data](https://github.com/PrismarineJS/minecraft-data) has (0.14 to 1.26.70), done as assets rather
 than viewer code: [bedrock-assets-extractor](https://github.com/mc-zuri/bedrock-assets-extractor) writes Bedrock's
 own blocks and items into [minecraft-assets](https://github.com/PrismarineJS/minecraft-assets) in the format of its
 Java versions, and the viewer draws them with the code it draws Java with.

@@ -4,7 +4,7 @@ Every Bedrock version minecraft-data knows, drawn by prismarine-viewer from the 
 
 ```sh
 pnpm start                                     # http://localhost:3000
-node server.js bedrock_1.26.51 states 'door$'  # a version, a scene and its filter to start with
+node server.js bedrock_1.26.70 states 'door$'  # a version, a scene and its filter to start with
 ```
 
 The page lists every Bedrock version minecraft-data knows; a version is drawn with the assets of the newest version
@@ -43,7 +43,7 @@ what the controls set then applies to it, or to all of them (*Apply to*):
   (animate_entity), and its entity properties
 - **Skin**: the players as Steve and Alex, or a skin image of your own
 
-`entities.html?version=bedrock_1.26.51&mode=walk&focus=spider&filter=zombie` opens it so. The page is the
+`entities.html?version=bedrock_1.26.70&mode=walk&focus=spider&filter=zombie` opens it so. The page is the
 bedrock-web-viewer proof of concept's entities page (`client/entities.js`, `client/common.js`).
 
 ## All particles
@@ -52,7 +52,7 @@ bedrock-web-viewer proof of concept's entities page (`client/entities.js`, `clie
 ticked side by side, as prismarine-viewer's Bedrock particle system runs them: one that loops or runs on runs on, one
 that ends is played again every 3 seconds, and one whose particles the game emits itself is given some every moment.
 An effect marked `*` has components the system does not run (its tooltip says which). Filter by name, then *Play
-shown*; `particles.html?version=bedrock_1.26.51&filter=flame&play=shown` (or `play=all`, or identifiers comma
+shown*; `particles.html?version=bedrock_1.26.70&filter=flame&play=shown` (or `play=all`, or identifiers comma
 separated) opens it so. It is the proof of concept's particles page (`client/particles.js`). 0.14 - 1.0 have no
 particle effects to list: their clients draw particles in code.
 `#camera=x,y,z&target=x,y,z` in the address places the camera.

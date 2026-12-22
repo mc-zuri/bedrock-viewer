@@ -7,6 +7,7 @@
 // The gameplay page's server (worker.js, server/server.js) sends it, with plain ground around it, through
 // showcaseWorld(): { spawn, column(cx, cz) }, the world source a server streams from.
 const { Vec3 } = require('vec3')
+const neighbourStates = require('../../example/neighbours')
 
 // the ground: its top is the layer under G
 const G = 64
@@ -317,7 +318,8 @@ function stairsCorner (props, getBlock) {
   return 'none'
 }
 
-// Stairs and fences shape by their neighbours: since 1.26.50 their states say how, and the world must say it too
+// Stairs and fences shape by their neighbours: since 1.26.50 their states say how, and the world must say it too (a
+// redstone wire's and a chorus plant's since 1.26.60)
 function shapeByNeighbours (w) {
   const fenceLike = new Set(['fence', 'fence_gate'])
   const solid = new Set(['planks', 'log', 'stone', 'glass_pane'])
@@ -335,6 +337,12 @@ function shapeByNeighbours (w) {
         const n = w.get(x + dx, y, z + dz)
         block.props['minecraft:connection_' + side] = n && (fenceLike.has(n.name) || solid.has(n.name)) ? 1 : 0
       }
+    }
+    if (neighbourStates[block.name]) {
+      Object.assign(block.props, neighbourStates[block.name]((dx, dy, dz) => {
+        const n = w.get(x + dx, y + dy, z + dz)
+        return n ? { name: n.name, props: n.props, solid: solid.has(n.name) && n.name !== 'glass_pane' } : null
+      }))
     }
     // (tripwire since 1.26.51)
     if (block.name === 'trip_wire') {

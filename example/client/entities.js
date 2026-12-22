@@ -6,7 +6,7 @@
 // is on the ground or in water) and moves it: a moving entity walks on a position of its own while it stays in its
 // cell, so that its legs swing as far as they would.
 //
-// entities.html?version=bedrock_1.26.51&mode=walk&focus=player&filter=zombie (focus: an entity's name, with or without
+// entities.html?version=bedrock_1.26.70&mode=walk&focus=player&filter=zombie (focus: an entity's name, with or without
 // minecraft:, or player for Steve)
 const { bedrockVersions, versionSelect, createViewer, viewFrom45, label } = require('./common')
 const { loadEntityAssets, entityAssetFile } = require('prismarine-viewer/viewer/lib/bedrock/entity/assets')

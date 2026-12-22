@@ -2,6 +2,7 @@
 // version's own block states (minecraft-data).
 const { Vec3 } = require('vec3')
 const { showcase } = require('./showcase')
+const neighbourStates = require('./neighbours')
 const SCENES = require('./sceneList')
 
 class SceneWorld {
@@ -30,6 +31,12 @@ class SceneWorld {
         }
         if (!this.statesByName.has(block.name)) this.statesByName.set(block.name, list)
       }
+    }
+    // the states a server sets from the neighbours (dust and chorus from 1.26.60 on): state id -> block name
+    this.shaped = new Map()
+    this.placed = new Map()
+    for (const [name, prop] of [['redstone_wire', 'redstone_north'], ['chorus_plant', 'minecraft:connection_up']]) {
+      for (const s of this.statesByName.get(name) ?? []) if (prop in s.props) this.shaped.set(s.stateId, name)
     }
     this.plains = this.mcData.biomesByName?.plains?.id ?? 1
     // the biome at (x, z), up to a height (a scene with biomes of its own sets these before its first block)
@@ -97,6 +104,26 @@ class SceneWorld {
     const pos = new Vec3(x & 15, y, z & 15)
     pos.l = layer
     column.setBlockStateId(pos, stateId)
+    if (!layer && this.shaped.has(stateId)) this.placed.set([x, y, z].join(), [x, y, z])
+  }
+
+  // the block at (x, y, z), as neighbours.js takes it; null where nothing was set
+  blockAt (x, y, z) {
+    const id = this.columns.get(Math.floor(x / 16) + ',' + Math.floor(z / 16))?.getBlockStateId(new Vec3(x & 15, y, z & 15))
+    const state = this.mcData.blockStates?.[id]
+    if (!state) return null
+    const block = this.mcData.blocksByName[state.name]
+    const props = Object.fromEntries(Object.entries(state.states ?? {}).map(([k, v]) => [k, v.value]))
+    return { name: state.name, props, solid: block?.boundingBox === 'block' && !block.transparent }
+  }
+
+  // sets the states a block takes from its neighbours, once they are all placed
+  joinNeighbours () {
+    for (const [x, y, z] of this.placed.values()) {
+      const block = this.blockAt(x, y, z)
+      const states = neighbourStates[block?.name]
+      if (states) this.set(x, y, z, this.state(block.name, { ...block.props, ...states((dx, dy, dz) => this.blockAt(x + dx, y + dy, z + dz)) }))
+    }
   }
 
   // the block entity of a block, of tags { name: [nbt type, value] } (1.16 on: the older columns keep none)
@@ -538,6 +565,8 @@ function buildScene (version, scene, filter, { drawn = {} } = {}) {
   const world = new SceneWorld(version)
   world.drawn = drawn
   const { center, radius, camera, entities = [], particles = [], toggles = null, story = null, surface } = BUILDERS[scene](world, filter)
+  // (every state of a block is shown as it is)
+  if (scene !== 'states') world.joinNeighbours()
   return { world, center, radius, camera, entities, particles, toggles, story, surface }
 }
 
